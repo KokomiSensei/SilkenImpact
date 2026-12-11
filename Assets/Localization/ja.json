@@ -83,6 +83,10 @@
           "key": "HPの色",
           "description": "HPバーのHP部分の色"
         },
+        "Lifeblood HP Color": {
+          "key": "生命の血HPの色",
+          "description": "生命の血の敵のHPバーの色"
+        },
         "Delayed Effect Color": {
           "key": "遅延効果の色",
           "description": "HPバーの遅延効果部分の色"

@@ -83,6 +83,10 @@
           "key": "Color de HP",
           "description": "Color de la parte de salud de la barra"
         },
+        "Lifeblood HP Color": {
+          "key": "Color de HP de Saviavida",
+          "description": "Color de la barra de salud para enemigos de Saviavida"
+        },
         "Delayed Effect Color": {
           "key": "Color de efecto retardado",
           "description": "Color de la parte de efecto retardado de la barra"

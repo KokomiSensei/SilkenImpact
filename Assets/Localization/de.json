@@ -83,6 +83,10 @@
           "key": "HP-Farbe",
           "description": "Farbe des Lebensbalkens"
         },
+        "Lifeblood HP Color": {
+          "key": "Lebensblut-HP-Farbe",
+          "description": "Farbe des Lebensbalkens für Lebensblut-Gegner"
+        },
         "Delayed Effect Color": {
           "key": "Verzögerungseffekt-Farbe",
           "description": "Farbe des verzögerten Effekts im Lebensbalken"

@@ -83,6 +83,10 @@
           "key": "Cor de HP",
           "description": "Cor da parte de vida da barra"
         },
+        "Lifeblood HP Color": {
+          "key": "Cor de HP de Sanguevital",
+          "description": "Cor da barra de vida para inimigos de Sanguevital"
+        },
         "Delayed Effect Color": {
           "key": "Cor de efeito retardado",
           "description": "Cor da parte de efeito retardado da barra"

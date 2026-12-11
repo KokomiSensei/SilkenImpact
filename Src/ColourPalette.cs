@@ -30,6 +30,7 @@ namespace SilkenImpact {
         public static Color HealTextColor => FromHexString("#BDFF37");
 
         public static Color HP => FromHexString("#FC5A49");
+        public static Color LifebloodHP => Hydro;
         public static Color DelayedEffect => FromHexString("#FFCE89");
         public static Color HpBarBackground => FromHexString("#00000059");
         public static Color HpNumber => FromHexString("#bfbfbfff");

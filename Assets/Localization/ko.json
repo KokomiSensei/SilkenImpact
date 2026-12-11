@@ -83,6 +83,10 @@
           "key": "HP 색상",
           "description": "체력바의 HP 부분 색상"
         },
+        "Lifeblood HP Color": {
+          "key": "생명혈 HP 색상",
+          "description": "생명혈 적의 체력바 색상"
+        },
         "Delayed Effect Color": {
           "key": "지연 효과 색상",
           "description": "체력바의 지연 효과 부분 색상"

@@ -83,6 +83,10 @@
           "key": "生命值颜色",
           "description": "血条中生命值部分的颜色"
         },
+        "Lifeblood HP Color": {
+          "key": "生命血血条颜色",
+          "description": "生命血敌人的血条生命值颜色"
+        },
         "Delayed Effect Color": {
           "key": "延迟效果颜色",
           "description": "血条中延迟效果部分的颜色"

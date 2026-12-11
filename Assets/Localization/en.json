@@ -83,6 +83,10 @@
           "key": "HP Color",
           "description": "Color of the health portion of the health bar"
         },
+        "Lifeblood HP Color": {
+          "key": "Lifeblood HP Color",
+          "description": "Color of the health bar for Lifeblood enemies"
+        },
         "Delayed Effect Color": {
           "key": "Delayed Effect Color",
           "description": "Color of the delayed effect portion of the health bar"

@@ -1,7 +1,9 @@
+using HarmonyLib;
 using SilkenImpact.Patch;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -114,9 +116,29 @@ namespace SilkenImpact {
             linkBuffer.RegisterRelay(sourceGO, withGO);
         }
 
-        protected void MatchVisualsWithConfigs(HealthBar bar) {
+        private static readonly FieldInfo isBluebloodExtractableField =
+            AccessTools.Field(typeof(HealthManager), "isBluebloodExtractable");
+
+        private static bool IsLifebloodEnemy(GameObject enemyGO) {
+            if (!enemyGO) return false;
+            if (enemyGO.TryGetComponent<LifebloodState>(out var lifebloodState) && lifebloodState.enabled) {
+                return true;
+            }
+            if (isBluebloodExtractableField != null && enemyGO.TryGetComponent<HealthManager>(out var hm)) {
+                return (bool)isBluebloodExtractableField.GetValue(hm);
+            }
+            return false;
+        }
+
+        private static Color GetHpColorForEnemy(GameObject enemyGO) {
+            return IsLifebloodEnemy(enemyGO)
+                ? Configs.Instance.lifebloodHpColor.Value
+                : Configs.Instance.hpColor.Value;
+        }
+
+        protected void MatchVisualsWithConfigs(GameObject enemyGO, HealthBar bar) {
             if (!bar) return;
-            bar.SetHpColor(Configs.Instance.hpColor.Value);
+            bar.SetHpColor(GetHpColorForEnemy(enemyGO));
             bar.SetDelayedEffectColor(Configs.Instance.delayedEffectColor.Value);
             bar.SetBackgroundColor(Configs.Instance.hpBarBackgroundColor.Value);
             bar.SetWidth(BarWidth(bar.MaxHealth));
@@ -132,7 +154,7 @@ namespace SilkenImpact {
 
         protected virtual void MatchVisualsWithConfigs() {
             foreach (var kvp in healthBarOf) {
-                MatchVisualsWithConfigs(kvp.Value);
+                MatchVisualsWithConfigs(kvp.Key, kvp.Value);
             }
         }
 
@@ -161,7 +183,7 @@ namespace SilkenImpact {
             // Setup HealthBar
             bar = healthBarGO.GetComponent<HealthBar>();
             bar.SetMaxHealth(maxHp);
-            MatchVisualsWithConfigs(bar);
+            MatchVisualsWithConfigs(enemyGO, bar);
 
             // Update Dictionary
             healthBarOf[enemyGO] = bar;
