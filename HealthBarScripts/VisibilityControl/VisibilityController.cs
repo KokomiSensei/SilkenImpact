@@ -16,6 +16,7 @@ namespace SilkenImpact {
         private Collider2D defaultCollider = null;
         private Renderer renderer = null;
         private Collider2D physicalPusherCollider = null;
+        private Collider2D[] conductorBodyColliders = Array.Empty<Collider2D>();
         // private DamageHero damageHero = null;
 
         private bool visibilityCache = false;
@@ -87,19 +88,8 @@ namespace SilkenImpact {
 
 
             PluginLogger.LogDetail("[VisibilityController][mobIsShowing] 2. Z Pos Passed"); // 500 / 1600
-            if (physicalPusherCollider && defaultCollider) {
-                // TODO && or || ?
-                if (!physicalPusherCollider.isActiveAndEnabled && !defaultCollider.isActiveAndEnabled) {
-                    return false;
-                }
-            } else {
-                if (physicalPusherCollider && !physicalPusherCollider.isActiveAndEnabled) {
-                    return false;
-                }
-                if (defaultCollider && !defaultCollider.isActiveAndEnabled) {
-                    return false;
-                }
-            }
+            if (!HasVisibleCollider())
+                return false;
 
 
 
@@ -117,12 +107,30 @@ namespace SilkenImpact {
             return true;
         }
 
+        private bool HasVisibleCollider() {
+            if (defaultCollider && defaultCollider.isActiveAndEnabled)
+                return true;
+            if (physicalPusherCollider && physicalPusherCollider.isActiveAndEnabled)
+                return true;
+            foreach (var body in conductorBodyColliders) {
+                if (body && body.isActiveAndEnabled)
+                    return true;
+            }
+            return !defaultCollider && !physicalPusherCollider && conductorBodyColliders.Length == 0;
+        }
+
         public void Inspect(HealthManager healthManager) {
             hm = healthManager;
             gameObject = hm.gameObject;
             defaultCollider = hm.GetComponent<Collider2D>();
             renderer = hm.GetComponent<Renderer>();
             physicalPusherCollider = hm.GetPhysicalPusher()?.GetComponent<Collider2D>();
+            // Unravelled switches from its root collider to a body collider during these attacks.
+            conductorBodyColliders = gameObject.name == "Conductor Boss"
+                ? Array.FindAll(hm.GetComponentsInChildren<Collider2D>(true), collider =>
+                    collider.name == "Body" && collider.transform.parent &&
+                    (collider.transform.parent.name == "Roar Collider" || collider.transform.parent.name == "Charge Collider"))
+                : Array.Empty<Collider2D>();
         }
     }
 }
