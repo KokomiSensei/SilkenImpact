@@ -107,7 +107,7 @@ namespace SilkenImpact {
             var colors = localization["User: Health Bar Colors"];
             new MyConfigSection(colors.name, configFile)
                 .AddEntry(ref configs.hpColor, ColourPalette.HP, colors.Get("HP Color"))
-                .AddEntry(ref configs.lifebloodHpColor, ColourPalette.LifebloodHP, colors.Get("Lifeblood HP Color"))
+                .AddDebugOnlyEntry(ref configs.lifebloodHpColor, ColourPalette.Hydro, colors.Get("Lifeblood HP Color"))
                 .AddEntry(ref configs.delayedEffectColor, ColourPalette.DelayedEffect, colors.Get("Delayed Effect Color"))
                 .AddEntry(ref configs.hpBarBackgroundColor, ColourPalette.HpBarBackground, colors.Get("HP Bar Background Color"))
                 .AddEntry(ref configs.hpNumberColor, ColourPalette.HpNumber, colors.Get("HP Number Color"));

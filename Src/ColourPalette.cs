@@ -18,7 +18,7 @@ namespace SilkenImpact {
             alpha);
         }
 
-        public static Color Hydro => FromHexString("#1EC5E3");
+        public static Color Hydro => FromHexString("#1EB2E3");
         public static Color Cryo => FromHexString("#78FDFF");
         public static Color Pyro => FromHexString("#FF6400");
         public static Color Anemo => FromHexString("#24FFD3");

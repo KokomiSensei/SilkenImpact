@@ -44,7 +44,7 @@ namespace SilkenImpact {
         public DebugConfigValue<float> invisibleCacheSeconds;
 
         public ConfigEntry<Color> hpColor;
-        public ConfigEntry<Color> lifebloodHpColor;
+        public DebugConfigValue<Color> lifebloodHpColor;
         public ConfigEntry<Color> delayedEffectColor;
         public ConfigEntry<Color> hpBarBackgroundColor;
         public ConfigEntry<Color> hpNumberColor;
