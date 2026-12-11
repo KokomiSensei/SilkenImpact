@@ -190,8 +190,11 @@ namespace SilkenImpact.DebugBridge {
                                 "GET /status",
                                 "GET /enemies?filter=<substring>&includeInactive=true|false",
                                 "GET /object?id=<instanceId> | path=<hierarchyPathOrSubstring>",
+                                "GET /find?name=<sub...>&type=<compOrType>&scene=<scene>&includeInactive=true|false&limit=50",
                                 "POST /time  {\"action\":\"pause|resume|setScale|step\",\"scale\":1.0}",
-                                "POST /command  {\"action\":\"forceVisibilityCheck|reloadBundle\"}"
+                                "POST /command  {\"action\":\"forceVisibilityCheck|reloadBundle\"}",
+                                "POST /eval  {\"code\":\"<C#>\",\"reset\":false}",
+                                "POST /reflect  {\"id\":123,\"component\":\"...\",\"type\":\"...\",\"member\":\"a.b\",\"action\":\"get|set|invoke\",\"value\":...}"
                             }
                         });
 
@@ -237,6 +240,30 @@ namespace SilkenImpact.DebugBridge {
                         return new HttpResult(400, new { error = cmdErr });
                     }
                     return RunOnMainThread(() => CommandHandlers.HandleCommand(cmdBody));
+
+                case "/find": {
+                    if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
+                    query.TryGetValue("name", out string nameFilter);
+                    query.TryGetValue("type", out string typeFilter);
+                    query.TryGetValue("scene", out string sceneFilter);
+                    bool includeInactive = DebugHttpIO.ParseBool(query, "includeInactive", defaultValue: true);
+                    int limit = query.TryGetValue("limit", out string limitRaw) && int.TryParse(limitRaw, out int l) ? l : 50;
+                    return RunOnMainThread(() => GenericQueryHandlers.HandleFind(nameFilter, typeFilter, sceneFilter, includeInactive, limit));
+                }
+
+                case "/reflect":
+                    if (method != "POST") return DebugHttpIO.MethodNotAllowed(method, "POST");
+                    if (!DebugHttpIO.TryReadJsonBody(request, out JObject reflectBody, out string reflectErr)) {
+                        return new HttpResult(400, new { error = reflectErr });
+                    }
+                    return RunOnMainThread(() => GenericQueryHandlers.HandleReflect(reflectBody));
+
+                case "/eval":
+                    if (method != "POST") return DebugHttpIO.MethodNotAllowed(method, "POST");
+                    if (!DebugHttpIO.TryReadJsonBody(request, out JObject evalBody, out string evalErr)) {
+                        return new HttpResult(400, new { error = evalErr });
+                    }
+                    return RunOnMainThread(() => EvalHandler.HandleEval(evalBody));
 
                 default:
                     return new HttpResult(404, new { error = "Not found", path });

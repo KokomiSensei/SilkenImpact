@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -127,6 +128,81 @@ namespace SilkenImpact.DebugBridge {
         }
 
         public static object ToVec3Dto(Vector3 v) => new { x = v.x, y = v.y, z = v.z };
+
+        public static object ProjectValue(object value, int depth = 0) {
+            if (value == null) return null;
+            if (value is string || value is bool || value is char
+                || value is byte || value is sbyte || value is short || value is ushort
+                || value is int || value is uint || value is long || value is ulong
+                || value is float || value is double || value is decimal) {
+                return value;
+            }
+            if (value is Enum || value is DateTime || value is DateTimeOffset || value is TimeSpan || value is Guid) {
+                return value.ToString();
+            }
+            if (value is Type t) return t.FullName;
+            if (value is Vector2 v2) return new { x = v2.x, y = v2.y };
+            if (value is Vector3 v3) return ToVec3Dto(v3);
+            if (value is Vector4 v4) return new { x = v4.x, y = v4.y, z = v4.z, w = v4.w };
+            if (value is Quaternion q) return new { x = q.x, y = q.y, z = q.z, w = q.w };
+            if (value is Color c) return new { r = c.r, g = c.g, b = c.b, a = c.a };
+            if (value is Bounds b) return new { center = ToVec3Dto(b.center), size = ToVec3Dto(b.size) };
+            if (value is Rect r) return new { x = r.x, y = r.y, width = r.width, height = r.height };
+
+            if (value is UnityEngine.Object uo) {
+                if (uo == null) return null;
+                if (uo is GameObject go) {
+                    return new { type = "UnityEngine.GameObject", go.name, instanceId = go.GetInstanceID(), path = GetHierarchyPath(go.transform), go.activeInHierarchy };
+                }
+                if (uo is Component comp) {
+                    return new {
+                        type = comp.GetType().FullName,
+                        name = comp.gameObject != null ? comp.gameObject.name : comp.name,
+                        instanceId = comp.GetInstanceID(),
+                        gameObjectInstanceId = comp.gameObject != null ? (int?)comp.gameObject.GetInstanceID() : null,
+                        path = comp.transform != null ? GetHierarchyPath(comp.transform) : null
+                    };
+                }
+                return new { type = uo.GetType().FullName, uo.name, instanceId = uo.GetInstanceID() };
+            }
+
+            const int maxItems = 100;
+            if (value is IDictionary dict) {
+                if (depth >= 3) return $"<{dict.GetType().Name} count={dict.Count}>";
+                var map = new Dictionary<string, object>();
+                int count = 0;
+                foreach (DictionaryEntry entry in dict) {
+                    if (count >= maxItems) {
+                        map["...truncated"] = $"showing {maxItems} of {dict.Count}";
+                        break;
+                    }
+                    map[SafeToString(entry.Key) ?? "<null>"] = ProjectValue(entry.Value, depth + 1);
+                    count++;
+                }
+                return map;
+            }
+
+            if (value is IEnumerable seq) {
+                if (depth >= 3) return SafeToString(value);
+                var items = new List<object>();
+                bool truncated = false;
+                foreach (object item in seq) {
+                    if (items.Count >= maxItems) {
+                        truncated = true;
+                        break;
+                    }
+                    items.Add(ProjectValue(item, depth + 1));
+                }
+                return truncated ? (object)new { truncated = true, shown = items.Count, items } : items;
+            }
+
+            return new { type = value.GetType().FullName, value = SafeToString(value) };
+        }
+
+        private static string SafeToString(object obj) {
+            if (obj == null) return null;
+            try { return obj.ToString(); } catch (Exception ex) { return $"<ToString threw {ex.GetType().Name}>"; }
+        }
     }
 }
 #endif
