@@ -12,8 +12,7 @@ namespace SilkenImpact
 
             if (hm.hp < minMobHealth)
             {
-                if (hm.name == "Driller B") return true;
-                return false;
+                return hm.SendDamageTo == null;
             }
             if (hm.hp >= INF)
             {

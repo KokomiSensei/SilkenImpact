@@ -267,3 +267,16 @@
 - Shakra's name shown as "Mapper Spar NPC".
 - Health bar not disappearing when some enemies' GameObject is suddenly disabled.
 
+### 1.6.1
+
+**Fixes**
+
+- Clover Dancers: Prevent a duplicate health bar from spawning for the invincible partner.
+- Shakra: Health bar now disappears properly after defeating her.
+- The Unravelled: Health bar no longer disappears during roar and charge attacks.
+- Bell Beast: Health bar no longer disappears during leap and attack animations.
+- Fourth Chorus: Health bar now displays consistently instead of only during its swipe attack.
+- Release builds no longer persist or load stale debug-only config values from user config files.
+- Fixed a pooled health bar bug where unloading a linked-boss encounter (such as Great Conchflies) could hide the next boss's health bar.
+- Fixed a NullReferenceException when one enemy in a linked pair is destroyed before the other.
+

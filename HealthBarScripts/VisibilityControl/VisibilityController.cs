@@ -51,6 +51,12 @@ namespace SilkenImpact {
             Inspect(healthManager);
         }
         public bool Update(bool forceCheck = false) {
+            if (!hm) {
+                if (!visibilityCache)
+                    return false;
+                visibilityCache = false;
+                return true;
+            }
             if (!forceCheck && timeSinceLastCheck < (visibilityCache ? visibleCacheTime : invisibleCacheTime)) {
                 timeSinceLastCheck += Time.deltaTime;
                 return false;
