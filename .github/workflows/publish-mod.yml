@@ -51,8 +51,9 @@ jobs:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
           file_id: ${{ vars.NEXUSMODS_FILE_ID }}
           filename: SilkenImpact_Nexus.zip
+          display_name: 'Silken Impact'
           version: ${{ env.VERSION }}
-          mod_id: '686'
+          mod_id: '34943853920942'
           update_mod_version: 'true'
           changelog: ${{ github.event.release.body }}
 
