@@ -1,0 +1,79 @@
+name: Publish Silken Impact
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    name: Publish to ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Nexus, Thunderstore, 3DM]
+    steps:
+      - name: Download and verify release packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Expected a release tag such as v1.6.1' >&2
+            exit 1
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern SilkenImpact_Nexus.zip --pattern SilkenImpact_Thunderstore.zip
+          python - <<'PY'
+          import json
+          import os
+          from zipfile import ZipFile
+
+          version = os.environ["TAG"][1:]
+          dll = "com.kokomi.silkenimpact.dll"
+          with ZipFile("SilkenImpact_Nexus.zip") as nexus, ZipFile("SilkenImpact_Thunderstore.zip") as thunder:
+              manifest = json.loads(thunder.read("manifest.json"))
+              if (manifest["name"], manifest["version_number"]) != ("Silken_Impact", version):
+                  raise ValueError("Thunderstore manifest does not match the release")
+              if nexus.read(dll) != thunder.read("plugins/" + dll):
+                  raise ValueError("The two packages contain different plugin DLLs")
+          PY
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Upload Nexus package
+        if: matrix.platform == 'Nexus'
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID }}
+          filename: SilkenImpact_Nexus.zip
+          version: ${{ env.VERSION }}
+          mod_id: '686'
+          update_mod_version: 'true'
+          changelog: ${{ github.event.release.body }}
+
+      - name: Upload Thunderstore package
+        if: matrix.platform == 'Thunderstore'
+        uses: GreenTF/upload-thunderstore-package@7b47e008660b632fd09f44636525337a1f09a11d
+        with:
+          token: ${{ secrets.TCLI_AUTH_TOKEN }}
+          repo: https://thunderstore.io
+          namespace: Kokomi
+          community: hollow-knight-silksong
+          name: Silken_Impact
+          version: ${{ env.VERSION }}
+          file: SilkenImpact_Thunderstore.zip
+
+      - name: Upload 3DM package
+        if: matrix.platform == '3DM'
+        uses: GlossMod/ActionUpdateMod@21eae86c571ec5e48d2fb28021d7f74118ff0f7b
+        with:
+          appid: ${{ secrets.THREEDM_APPID }}
+          appkey: ${{ secrets.THREEDM_APPKEY }}
+          id: '245006'
+          version: ${{ env.VERSION }}
+          file: SilkenImpact_Nexus.zip
