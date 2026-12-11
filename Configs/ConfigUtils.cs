@@ -2,6 +2,26 @@ using BepInEx.Configuration;
 using System.Collections.Generic;
 
 namespace SilkenImpact {
+    public readonly struct DebugConfigValue<T> {
+        private readonly T defaultValue;
+#if DEBUG
+        private readonly ConfigEntry<T> entry;
+
+        public DebugConfigValue(ConfigEntry<T> entry, T defaultValue) {
+            this.entry = entry;
+            this.defaultValue = defaultValue;
+        }
+
+        public T Value => entry != null ? entry.Value : defaultValue;
+#else
+        public DebugConfigValue(T defaultValue) {
+            this.defaultValue = defaultValue;
+        }
+
+        public T Value => defaultValue;
+#endif
+    }
+
     class MyConfigEntry<T> {
         public string Section;
         public string Key;
@@ -102,20 +122,19 @@ namespace SilkenImpact {
             return AddEntry(ref entry, defaultValue, config.key, config.description, true, browsable);
         }
 
-        public MyConfigSection AddDebugOnlyEntry<T>(ref ConfigEntry<T> entry, T defaultValue, string key, string description) {
+        public MyConfigSection AddDebugOnlyEntry<T>(ref DebugConfigValue<T> entry, T defaultValue, string key, string description) {
 #if DEBUG
-            return AddEntry(ref entry, defaultValue, key, description);
+            ConfigEntry<T> configEntry = null;
+            AddEntry(ref configEntry, defaultValue, key, description);
+            entry = new DebugConfigValue<T>(configEntry, defaultValue);
 #else
-            return AddHiddenEntry(ref entry, defaultValue, key, description, false);
+            entry = new DebugConfigValue<T>(defaultValue);
 #endif
+            return this;
         }
 
-        public MyConfigSection AddDebugOnlyEntry<T>(ref ConfigEntry<T> entry, T defaultValue, (string key, string description) config) {
-#if DEBUG
-            return AddEntry(ref entry, defaultValue, config.key, config.description);
-#else
-            return AddHiddenEntry(ref entry, defaultValue, config.key, config.description, false);
-#endif
+        public MyConfigSection AddDebugOnlyEntry<T>(ref DebugConfigValue<T> entry, T defaultValue, (string key, string description) config) {
+            return AddDebugOnlyEntry(ref entry, defaultValue, config.key, config.description);
         }
 
     }

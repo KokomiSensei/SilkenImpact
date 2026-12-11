@@ -7,13 +7,9 @@ namespace SilkenImpact {
     class VisibilityController : IVisibilityController {
         static private readonly int enemyLayer = LayerMask.NameToLayer("Enemies");
 
-#if DEBUG
         private static float maxZ => Configs.Instance.maxZPosition.Value;
-#else
-        private const float maxZ = Configs.DefaultMaxZPosition;
-#endif
-        static private readonly float visibleCacheTime = Configs.Instance.visibleCacheSeconds.Value;
-        static private readonly float invisibleCacheTime = Configs.Instance.invisibleCacheSeconds.Value;
+        private static float visibleCacheTime => Configs.Instance.visibleCacheSeconds.Value;
+        private static float invisibleCacheTime => Configs.Instance.invisibleCacheSeconds.Value;
 
         private GameObject gameObject;
         private HealthManager hm;

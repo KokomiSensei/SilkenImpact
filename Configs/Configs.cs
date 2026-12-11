@@ -33,15 +33,15 @@ namespace SilkenImpact {
         public ConfigEntry<float> minMediumBarHp;
         public ConfigEntry<float> minLongBarHp;
         public ConfigEntry<float> minBossBarHp;
-        public ConfigEntry<float> infHp;
+        public DebugConfigValue<float> infHp;
 
         public ConfigEntry<bool> displayMobHpBar;
         public ConfigEntry<bool> displayBossHpBar;
-        public ConfigEntry<float> spriteTrackerZOffset;
+        public DebugConfigValue<float> spriteTrackerZOffset;
 
-        public ConfigEntry<float> maxZPosition;
-        public ConfigEntry<float> visibleCacheSeconds;
-        public ConfigEntry<float> invisibleCacheSeconds;
+        public DebugConfigValue<float> maxZPosition;
+        public DebugConfigValue<float> visibleCacheSeconds;
+        public DebugConfigValue<float> invisibleCacheSeconds;
 
         public ConfigEntry<Color> hpColor;
         public ConfigEntry<Color> delayedEffectColor;
@@ -59,7 +59,7 @@ namespace SilkenImpact {
         public ConfigEntry<Color> critHitColor;
         public ConfigEntry<Color> healTextColor;
 
-        public ConfigEntry<float> weightOfNewHit;
+        public DebugConfigValue<float> weightOfNewHit;
         public ConfigEntry<bool> displayDamageText;
         public ConfigEntry<bool> displayHealText;
         public ConfigEntry<float> damageFontSizeScaler;
