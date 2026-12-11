@@ -91,6 +91,7 @@ namespace SilkenImpact {
         protected bool TryLinkEnemy(GameObject originGO, GameObject relayGO) {
             if (!guardExist(originGO)) return false;
             if (healthBarOf.ContainsKey(relayGO)) {
+                if (healthBarOf[relayGO] == healthBarOf[originGO]) return true;
                 PluginLogger.LogWarning($"[HealthBar][{GetType().Name}][LinkOverwrite] relay={relayGO.name}");
                 var withBarGO = healthBarOf[relayGO].gameObject;
                 PooledObjectService.Instance.Release(withBarGO);
