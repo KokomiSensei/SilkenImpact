@@ -143,7 +143,7 @@ namespace SilkenImpact {
             // Developer Settings
             var visibilitySettings = localization["Dev: Visibility Controller Settings"];
             new MyConfigSection(visibilitySettings.name, configFile)
-                .AddDebugOnlyEntry(ref configs.maxZPosition, 1f, visibilitySettings.Get("Max Z Position"))
+                .AddDebugOnlyEntry(ref configs.maxZPosition, 1.1f, visibilitySettings.Get("Max Z Position"))
                 .AddDebugOnlyEntry(ref configs.visibleCacheSeconds, 0.5f, visibilitySettings.Get("Visible Cache Seconds"))
                 .AddDebugOnlyEntry(ref configs.invisibleCacheSeconds, 0.5f, visibilitySettings.Get("Invisible Cache Seconds"))
                 .AddDebugOnlyEntry(ref configs.infHp, 10000f, visibilitySettings.Get("Infinite HP Threshold"))

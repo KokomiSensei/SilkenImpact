@@ -5,8 +5,8 @@ namespace SilkenImpact {
 
     class DeathWatcher : MonoBehaviour {
         public static HashSet<string> IngameGameObjectNames = new HashSet<string> {
-            "garmond fighter", // TODO The map guy?
-            // "shakra" 
+            "garmond fighter",
+            "mapper spar npc"
         };
         private HealthManager hm;
         private IHealthBarOwner hpBarOwner;

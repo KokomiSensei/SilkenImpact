@@ -7,15 +7,16 @@ namespace SilkenImpact {
     class VisibilityController : IVisibilityController {
         static private readonly int enemyLayer = LayerMask.NameToLayer("Enemies");
 
-        static private readonly float maxZ = Configs.Instance.maxZPosition.Value;
-        static private readonly float visibleCacheTime = Configs.Instance.visibleCacheSeconds.Value;
-        static private readonly float invisibleCacheTime = Configs.Instance.invisibleCacheSeconds.Value;
+        private static float maxZ => Configs.Instance.maxZPosition.Value;
+        private static float visibleCacheTime => Configs.Instance.visibleCacheSeconds.Value;
+        private static float invisibleCacheTime => Configs.Instance.invisibleCacheSeconds.Value;
 
         private GameObject gameObject;
         private HealthManager hm;
         private Collider2D defaultCollider = null;
         private Renderer renderer = null;
         private Collider2D physicalPusherCollider = null;
+        private Collider2D[] extraColliders = Array.Empty<Collider2D>();
         // private DamageHero damageHero = null;
 
         private bool visibilityCache = false;
@@ -50,6 +51,12 @@ namespace SilkenImpact {
             Inspect(healthManager);
         }
         public bool Update(bool forceCheck = false) {
+            if (!hm) {
+                if (!visibilityCache)
+                    return false;
+                visibilityCache = false;
+                return true;
+            }
             if (!forceCheck && timeSinceLastCheck < (visibilityCache ? visibleCacheTime : invisibleCacheTime)) {
                 timeSinceLastCheck += Time.deltaTime;
                 return false;
@@ -87,19 +94,8 @@ namespace SilkenImpact {
 
 
             PluginLogger.LogDetail("[VisibilityController][mobIsShowing] 2. Z Pos Passed"); // 500 / 1600
-            if (physicalPusherCollider && defaultCollider) {
-                // TODO && or || ?
-                if (!physicalPusherCollider.isActiveAndEnabled && !defaultCollider.isActiveAndEnabled) {
-                    return false;
-                }
-            } else {
-                if (physicalPusherCollider && !physicalPusherCollider.isActiveAndEnabled) {
-                    return false;
-                }
-                if (defaultCollider && !defaultCollider.isActiveAndEnabled) {
-                    return false;
-                }
-            }
+            if (!HasVisibleCollider())
+                return false;
 
 
 
@@ -117,12 +113,39 @@ namespace SilkenImpact {
             return true;
         }
 
+        private bool HasVisibleCollider() {
+            if (defaultCollider && defaultCollider.isActiveAndEnabled)
+                return true;
+            if (physicalPusherCollider && physicalPusherCollider.isActiveAndEnabled)
+                return true;
+            foreach (var collider in extraColliders) {
+                if (collider && collider.isActiveAndEnabled)
+                    return true;
+            }
+            return !defaultCollider && !physicalPusherCollider && extraColliders.Length == 0;
+        }
+
+        private static Collider2D[] FindExtraColliders(HealthManager healthManager) {
+            return healthManager.gameObject.name switch {
+                // Unravelled switches from its root collider to a body collider during these attacks.
+                "Conductor Boss" => Array.FindAll(healthManager.GetComponentsInChildren<Collider2D>(true), collider =>
+                    collider.name == "Body" &&
+                    collider.transform.parent?.name is ("Roar Collider" or "Charge Collider")),
+                // Bone Beast switches from its root collider to a child body collider during leap/attack moves.
+                "Bone Beast" => Array.FindAll(healthManager.GetComponentsInChildren<Collider2D>(true), collider =>
+                    collider.transform.parent == healthManager.transform &&
+                    collider.name is ("LeapCollider" or "PolyCollider")),
+                _ => Array.Empty<Collider2D>(),
+            };
+        }
+
         public void Inspect(HealthManager healthManager) {
             hm = healthManager;
             gameObject = hm.gameObject;
             defaultCollider = hm.GetComponent<Collider2D>();
             renderer = hm.GetComponent<Renderer>();
             physicalPusherCollider = hm.GetPhysicalPusher()?.GetComponent<Collider2D>();
+            extraColliders = FindExtraColliders(hm);
         }
     }
 }

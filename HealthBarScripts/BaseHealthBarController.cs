@@ -218,9 +218,20 @@ namespace SilkenImpact {
             PluginLogger.LogInfo($"[BaseHealthBarController][{GetType().Name}][OnEnemyDie] enemy={enemyGO.name}");
 
             var bar = healthBarOf[enemyGO];
-            PluginLogger.LogInfo($"[BaseHealthBarController][{GetType().Name}][OnEnemyDie] Releasing health bar of {enemyGO.name}: {bar.gameObject.name}");
-            PooledObjectService.Instance.Release(bar.gameObject);
-            healthBarOf.Remove(enemyGO);
+            if (bar != null) {
+                PluginLogger.LogInfo($"[BaseHealthBarController][{GetType().Name}][OnEnemyDie] Releasing health bar of {enemyGO.name}: {bar.gameObject.name}");
+                PooledObjectService.Instance.Release(bar.gameObject);
+            }
+
+            List<GameObject> keysToRemove = new List<GameObject>();
+            foreach (var kvp in healthBarOf) {
+                if (kvp.Key == enemyGO || (bar != null && kvp.Value == bar)) {
+                    keysToRemove.Add(kvp.Key);
+                }
+            }
+            foreach (var key in keysToRemove) {
+                healthBarOf.Remove(key);
+            }
         }
 
         protected void OnEnemySetHP(GameObject enemyGO, float hp) {
