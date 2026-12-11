@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [Nexus, Thunderstore, 3DM]
+        platform: [Nexus, Thunderstore]
     steps:
       - name: Download and verify release packages
         env:
@@ -67,13 +67,3 @@ jobs:
           name: Silken_Impact
           version: ${{ env.VERSION }}
           file: SilkenImpact_Thunderstore.zip
-
-      - name: Upload 3DM package
-        if: matrix.platform == '3DM'
-        uses: GlossMod/ActionUpdateMod@21eae86c571ec5e48d2fb28021d7f74118ff0f7b
-        with:
-          appid: ${{ secrets.THREEDM_APPID }}
-          appkey: ${{ secrets.THREEDM_APPKEY }}
-          id: '245006'
-          version: ${{ env.VERSION }}
-          file: SilkenImpact_Nexus.zip
