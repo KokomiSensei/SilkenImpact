@@ -7,7 +7,11 @@ namespace SilkenImpact {
     class VisibilityController : IVisibilityController {
         static private readonly int enemyLayer = LayerMask.NameToLayer("Enemies");
 
-        static private readonly float maxZ = Configs.Instance.maxZPosition.Value;
+#if DEBUG
+        private static float maxZ => Configs.Instance.maxZPosition.Value;
+#else
+        private const float maxZ = Configs.DefaultMaxZPosition;
+#endif
         static private readonly float visibleCacheTime = Configs.Instance.visibleCacheSeconds.Value;
         static private readonly float invisibleCacheTime = Configs.Instance.invisibleCacheSeconds.Value;
 
@@ -16,7 +20,7 @@ namespace SilkenImpact {
         private Collider2D defaultCollider = null;
         private Renderer renderer = null;
         private Collider2D physicalPusherCollider = null;
-        private Collider2D[] conductorBodyColliders = Array.Empty<Collider2D>();
+        private Collider2D[] extraColliders = Array.Empty<Collider2D>();
         // private DamageHero damageHero = null;
 
         private bool visibilityCache = false;
@@ -112,11 +116,25 @@ namespace SilkenImpact {
                 return true;
             if (physicalPusherCollider && physicalPusherCollider.isActiveAndEnabled)
                 return true;
-            foreach (var body in conductorBodyColliders) {
-                if (body && body.isActiveAndEnabled)
+            foreach (var collider in extraColliders) {
+                if (collider && collider.isActiveAndEnabled)
                     return true;
             }
-            return !defaultCollider && !physicalPusherCollider && conductorBodyColliders.Length == 0;
+            return !defaultCollider && !physicalPusherCollider && extraColliders.Length == 0;
+        }
+
+        private static Collider2D[] FindExtraColliders(HealthManager healthManager) {
+            return healthManager.gameObject.name switch {
+                // Unravelled switches from its root collider to a body collider during these attacks.
+                "Conductor Boss" => Array.FindAll(healthManager.GetComponentsInChildren<Collider2D>(true), collider =>
+                    collider.name == "Body" &&
+                    collider.transform.parent?.name is ("Roar Collider" or "Charge Collider")),
+                // Bone Beast switches from its root collider to a child body collider during leap/attack moves.
+                "Bone Beast" => Array.FindAll(healthManager.GetComponentsInChildren<Collider2D>(true), collider =>
+                    collider.transform.parent == healthManager.transform &&
+                    collider.name is ("LeapCollider" or "PolyCollider")),
+                _ => Array.Empty<Collider2D>(),
+            };
         }
 
         public void Inspect(HealthManager healthManager) {
@@ -125,12 +143,7 @@ namespace SilkenImpact {
             defaultCollider = hm.GetComponent<Collider2D>();
             renderer = hm.GetComponent<Renderer>();
             physicalPusherCollider = hm.GetPhysicalPusher()?.GetComponent<Collider2D>();
-            // Unravelled switches from its root collider to a body collider during these attacks.
-            conductorBodyColliders = gameObject.name == "Conductor Boss"
-                ? Array.FindAll(hm.GetComponentsInChildren<Collider2D>(true), collider =>
-                    collider.name == "Body" && collider.transform.parent &&
-                    (collider.transform.parent.name == "Roar Collider" || collider.transform.parent.name == "Charge Collider"))
-                : Array.Empty<Collider2D>();
+            extraColliders = FindExtraColliders(hm);
         }
     }
 }
