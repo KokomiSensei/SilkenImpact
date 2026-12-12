@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "HPバーOSフォント名",
           "description": "HPバー数値用のシステムフォント名（例：Arial）。「HPバーフォント」がシステムフォント使用に設定されている場合のみ適用されます。"
+        },
+        "Enable Text Outline": {
+          "key": "テキストの縁取りを有効にする",
+          "description": "ダメージテキストやHPバーのテキストに縁取りを表示するかどうか。"
         }
       }
     },

@@ -149,6 +149,11 @@ namespace SilkenImpact {
                 uiBar.SetFont(FontManager.instance.HpBarFontLoader.Load());
                 uiBar.SetNameScale(Configs.Instance.bossNameFontSizeScaler.Value);
                 uiBar.SetHpNumberScale(Configs.Instance.hpNumberFontSizeScaler.Value);
+                float outlineThicknessRatio = Configs.Instance.enableTextOutline.Value ? Configs.Instance.textOutlineThicknessRatio.Value : 0f;
+                uiBar.SetOutline(
+                    outlineThicknessRatio,
+                    Configs.Instance.textOutlineBrightnessMultiplier.Value,
+                    Configs.Instance.textOutlineSaturationMultiplier.Value);
             }
         }
 

@@ -31,8 +31,9 @@ namespace SilkenImpact {
         public abstract string DamageString { get; set; }
         public abstract Color TextColor { get; set; }
         public abstract Font TextFont { set; }
+        public virtual void SetOutline(Color color, float thicknessRatio) { }
 
-        private void Awake() {
+        protected virtual void Awake() {
             prefabScale = transform.localScale;
         }
 

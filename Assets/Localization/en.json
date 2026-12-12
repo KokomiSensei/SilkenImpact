@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "HP Bar OS Font Name",
           "description": "Name of the system font to use for HP bar numbers (e.g., Arial). Only applies when 'HP Bar Font' is set to use system fonts."
+        },
+        "Enable Text Outline": {
+          "key": "Enable Text Outline",
+          "description": "Whether to display an outline around damage text and health bar text."
         }
       }
     },

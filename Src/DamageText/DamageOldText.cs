@@ -6,6 +6,18 @@ namespace SilkenImpact {
     public class DamageOldText : DamageText {
         public Text textComponent;
 
+        protected override void Awake() {
+            base.Awake();
+            if (textComponent != null) {
+                Color outlineColor = TextOutlineEffect.DeriveOutlineColor(textComponent.color);
+                TextOutlineEffect.EnsureOn(textComponent, outlineColor, TextOutlineEffect.DefaultThicknessRatio);
+            }
+        }
+
+        public override void SetOutline(Color color, float thicknessRatio) {
+            TextOutlineEffect.EnsureOn(textComponent, color, thicknessRatio);
+        }
+
         public override string DamageString {
             get => textComponent.text;
             set => textComponent.text = value;

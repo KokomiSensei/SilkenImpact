@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "Nome da fonte do sistema para barra de HP",
           "description": "Nome da fonte do sistema para números da barra de HP (ex: Arial). Aplicado apenas quando 'Fonte da barra de HP' está configurada para usar fonte do sistema."
+        },
+        "Enable Text Outline": {
+          "key": "Ativar contorno de texto",
+          "description": "Se deve exibir um contorno ao redor do texto de dano e da barra de HP."
         }
       }
     },

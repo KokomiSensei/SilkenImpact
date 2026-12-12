@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "Nom de police système pour barre de vie",
           "description": "Nom de la police système pour les nombres de HP (ex. Arial). S'applique uniquement lorsque 'Police de barre de vie' est réglée sur police système."
+        },
+        "Enable Text Outline": {
+          "key": "Activer le contour du texte",
+          "description": "Afficher ou non un contour autour du texte de dégâts et de la barre de vie."
         }
       }
     },

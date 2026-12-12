@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "Nome font di sistema per barra vita",
           "description": "Nome del font di sistema per i numeri HP (es. Arial). Si applica solo quando 'Font barra vita' è impostato su font di sistema."
+        },
+        "Enable Text Outline": {
+          "key": "Abilita contorno testo",
+          "description": "Se mostrare un contorno attorno al testo dei danni e della barra della vita."
         }
       }
     },

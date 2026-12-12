@@ -139,7 +139,8 @@ namespace SilkenImpact {
                 .AddEntry(ref configs.damageFont, FontOption.SmileySans, fontSettings.Get("Damage Font"))
                 .AddEntry(ref configs.damageOsFontName, "Arial", fontSettings.Get("Damage OS Font Name"))
                 .AddEntry(ref configs.hpBarFont, FontOption.SmileySans, fontSettings.Get("HP Bar Font"))
-                .AddEntry(ref configs.hpBarOsFontName, "Arial", fontSettings.Get("HP Bar OS Font Name"));
+                .AddEntry(ref configs.hpBarOsFontName, "Arial", fontSettings.Get("HP Bar OS Font Name"))
+                .AddEntry(ref configs.enableTextOutline, true, fontSettings.Get("Enable Text Outline"));
 
             // Developer Settings
             var visibilitySettings = localization["Dev: Visibility Controller Settings"];
@@ -148,7 +149,10 @@ namespace SilkenImpact {
                 .AddDebugOnlyEntry(ref configs.visibleCacheSeconds, 0.5f, visibilitySettings.Get("Visible Cache Seconds"))
                 .AddDebugOnlyEntry(ref configs.invisibleCacheSeconds, 0.5f, visibilitySettings.Get("Invisible Cache Seconds"))
                 .AddDebugOnlyEntry(ref configs.infHp, 10000f, visibilitySettings.Get("Infinite HP Threshold"))
-                .AddDebugOnlyEntry(ref configs.spriteTrackerZOffset, -1.5f, visibilitySettings.Get("Sprite Tracker Z Offset"));
+                .AddDebugOnlyEntry(ref configs.spriteTrackerZOffset, -1.5f, visibilitySettings.Get("Sprite Tracker Z Offset"))
+                .AddDebugOnlyEntry(ref configs.textOutlineBrightnessMultiplier, TextOutlineEffect.DefaultBrightnessMultiplier, "Text Outline Brightness Multiplier", "HSV value (brightness) multiplier for colored text outlines (white/gray always uses black)")
+                .AddDebugOnlyEntry(ref configs.textOutlineSaturationMultiplier, TextOutlineEffect.DefaultSaturationMultiplier, "Text Outline Saturation Multiplier", "HSV saturation multiplier for colored text outlines (lower = more muted/dim)")
+                .AddDebugOnlyEntry(ref configs.textOutlineThicknessRatio, TextOutlineEffect.DefaultThicknessRatio, "Text Outline Thickness Ratio", "Outline offset relative to text fontSize (0 disables outline)");
 
 
 

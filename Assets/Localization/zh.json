@@ -170,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "血条系统字体名称",
           "description": "用于血条数字的系统字体名称（例如：Arial）。仅当'血条字体'设置为使用系统字体时生效。"
+        },
+        "Enable Text Outline": {
+          "key": "启用文字描边",
+          "description": "是否为伤害数字和血条文字显示描边。"
         }
       }
     },
