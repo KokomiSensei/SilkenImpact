@@ -44,6 +44,7 @@ namespace SilkenImpact {
         public DebugConfigValue<float> invisibleCacheSeconds;
 
         public ConfigEntry<Color> hpColor;
+        public DebugConfigValue<Color> lifebloodHpColor;
         public ConfigEntry<Color> delayedEffectColor;
         public ConfigEntry<Color> hpBarBackgroundColor;
         public ConfigEntry<Color> hpNumberColor;
@@ -71,6 +72,10 @@ namespace SilkenImpact {
 
         public ConfigEntry<FontOption> hpBarFont;
         public ConfigEntry<string> hpBarOsFontName;
+        public ConfigEntry<bool> enableTextOutline;
+        public DebugConfigValue<float> textOutlineBrightnessMultiplier;
+        public DebugConfigValue<float> textOutlineSaturationMultiplier;
+        public DebugConfigValue<float> textOutlineThicknessRatio;
         // TODO scaler
         // TODO local
         // TODO test

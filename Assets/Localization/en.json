@@ -83,6 +83,10 @@
           "key": "HP Color",
           "description": "Color of the health portion of the health bar"
         },
+        "Lifeblood HP Color": {
+          "key": "Lifeblood HP Color",
+          "description": "Color of the health bar for Lifeblood enemies"
+        },
         "Delayed Effect Color": {
           "key": "Delayed Effect Color",
           "description": "Color of the delayed effect portion of the health bar"
@@ -166,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "HP Bar OS Font Name",
           "description": "Name of the system font to use for HP bar numbers (e.g., Arial). Only applies when 'HP Bar Font' is set to use system fonts."
+        },
+        "Enable Text Outline": {
+          "key": "Enable Text Outline",
+          "description": "Whether to display an outline around damage text and health bar text."
         }
       }
     },

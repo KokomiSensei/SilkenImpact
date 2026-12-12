@@ -31,6 +31,12 @@ namespace SilkenImpact {
             text.DamageString = content;
             text.TextColor = color;
             text.TextFont = FontManager.instance.DamageFontLoader.Load();
+            float outlineThicknessRatio = Configs.Instance.enableTextOutline.Value ? Configs.Instance.textOutlineThicknessRatio.Value : 0f;
+            Color outlineColor = TextOutlineEffect.DeriveOutlineColor(
+                color,
+                Configs.Instance.textOutlineBrightnessMultiplier.Value,
+                Configs.Instance.textOutlineSaturationMultiplier.Value);
+            text.SetOutline(outlineColor, outlineThicknessRatio);
             text.ResetForSpawn(sizeScale);
         }
 

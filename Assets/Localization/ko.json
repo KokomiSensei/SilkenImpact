@@ -83,6 +83,10 @@
           "key": "HP 색상",
           "description": "체력바의 HP 부분 색상"
         },
+        "Lifeblood HP Color": {
+          "key": "생명혈 HP 색상",
+          "description": "생명혈 적의 체력바 색상"
+        },
         "Delayed Effect Color": {
           "key": "지연 효과 색상",
           "description": "체력바의 지연 효과 부분 색상"
@@ -166,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "체력바 시스템 폰트 이름",
           "description": "체력바 숫자용 시스템 폰트 이름(예: Arial). '체력바 폰트'가 시스템 폰트 사용으로 설정된 경우에만 적용됩니다."
+        },
+        "Enable Text Outline": {
+          "key": "텍스트 외곽선 활성화",
+          "description": "데미지 텍스트와 체력바 텍스트에 외곽선을 표시할지 여부입니다."
         }
       }
     },

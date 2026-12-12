@@ -18,7 +18,7 @@ namespace SilkenImpact {
             alpha);
         }
 
-        public static Color Hydro => FromHexString("#1EC5E3");
+        public static Color Hydro => FromHexString("#1EB2E3");
         public static Color Cryo => FromHexString("#78FDFF");
         public static Color Pyro => FromHexString("#FF6400");
         public static Color Anemo => FromHexString("#24FFD3");
@@ -30,6 +30,7 @@ namespace SilkenImpact {
         public static Color HealTextColor => FromHexString("#BDFF37");
 
         public static Color HP => FromHexString("#FC5A49");
+        public static Color LifebloodHP => Hydro;
         public static Color DelayedEffect => FromHexString("#FFCE89");
         public static Color HpBarBackground => FromHexString("#00000059");
         public static Color HpNumber => FromHexString("#bfbfbfff");

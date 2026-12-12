@@ -35,7 +35,7 @@ namespace SilkenImpact.Patch {
                     PluginLogger.LogInfo($"[LifebloodStatePatch][Update][Heal] Submitting Heal event in Dispatcher. enemy={hm.gameObject.name} hpInPrefix={previousHP} hpInPostFix={currentHP}");
                     float healAmount = currentHP - previousHP;
                     hm.GetComponent<IHealthBarOwner>()?.Dispatcher.Submit(handle, new HealEventArgs(healAmount));
-                    DamageTextSpawnUtils.SpawnHealText(hm, healAmount, ColourPalette.Hydro);
+                    DamageTextSpawnUtils.SpawnHealText(hm, healAmount, Configs.Instance.lifebloodHpColor.Value);
                 } else {
                     if (currentHP < previousHP)
                         PluginLogger.LogWarning($"[LifebloodStatePatch][Update][UnexpectedHpDrop] hpInPostfix < hpInPrefix, Cancelling Heal Event in Dispatcher. enemy={hm.gameObject.name} hpInPrefix={previousHP} hpInPostFix={currentHP}");
@@ -46,4 +46,3 @@ namespace SilkenImpact.Patch {
 
     }
 }
-

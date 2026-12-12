@@ -280,3 +280,16 @@
 - Fixed a pooled health bar bug where unloading a linked-boss encounter (such as Great Conchflies) could hide the next boss's health bar.
 - Fixed a NullReferenceException when one enemy in a linked pair is destroyed before the other.
 
+### 1.7.0
+
+**New Features**
+
+- Added an 8-way text outline for damage/heal popups and health bar texts (HP numbers and boss names) to improve readability.
+  - Colored numbers automatically use a darker tinted outline, while white/gray text uses a black outline.
+  - New Config Option: `Enable Text Outline` under `User: Font Settings` (Default: Enabled), localized across all 10 supported languages.
+- Lifeblood enemies now use a Lifeblood-colored health bar (`#1EB2E3`), matching their Lifeblood healing popups.
+
+**Fixes**
+
+- Fixed an issue where regular enemies' health bars failed to reappear after respawning from resting at a bench in the same scene.
+
