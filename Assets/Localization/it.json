@@ -83,6 +83,10 @@
           "key": "Colore HP",
           "description": "Colore della parte salute della barra"
         },
+        "Lifeblood HP Color": {
+          "key": "Colore HP Sanguevitale",
+          "description": "Colore della barra della salute per i nemici Sanguevitale"
+        },
         "Delayed Effect Color": {
           "key": "Colore effetto ritardato",
           "description": "Colore della parte effetto ritardato della barra"
@@ -166,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "Nome font di sistema per barra vita",
           "description": "Nome del font di sistema per i numeri HP (es. Arial). Si applica solo quando 'Font barra vita' è impostato su font di sistema."
+        },
+        "Enable Text Outline": {
+          "key": "Abilita contorno testo",
+          "description": "Se mostrare un contorno attorno al testo dei danni e della barra della vita."
         }
       }
     },

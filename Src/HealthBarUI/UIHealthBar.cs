@@ -19,7 +19,31 @@ namespace SilkenImpact {
                 hpTextOriginalScale = hpText?.transform.localScale ?? Vector3.one;
                 nameTextOriginalScale = nameText?.transform.localScale ?? Vector3.one;
                 textScaleInitialized = true;
+                EnsureDefaultOutline(hpText);
+                EnsureDefaultOutline(nameText);
             }
+        }
+
+        private static void EnsureDefaultOutline(Text text) {
+            if (text == null || text.TryGetComponent<TextOutlineEffect>(out _)) {
+                return;
+            }
+            ApplyOutline(
+                text,
+                TextOutlineEffect.DefaultThicknessRatio,
+                TextOutlineEffect.DefaultBrightnessMultiplier,
+                TextOutlineEffect.DefaultSaturationMultiplier);
+        }
+
+        public void SetOutline(float thicknessRatio, float brightnessMultiplier, float saturationMultiplier) {
+            ApplyOutline(hpText, thicknessRatio, brightnessMultiplier, saturationMultiplier);
+            ApplyOutline(nameText, thicknessRatio, brightnessMultiplier, saturationMultiplier);
+        }
+
+        private static void ApplyOutline(Text text, float thicknessRatio, float brightnessMultiplier, float saturationMultiplier) {
+            if (text == null) return;
+            Color outlineColor = TextOutlineEffect.DeriveOutlineColor(text.color, brightnessMultiplier, saturationMultiplier);
+            TextOutlineEffect.EnsureOn(text, outlineColor, thicknessRatio);
         }
         protected override void Redraw() {
             base.Redraw();

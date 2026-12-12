@@ -83,6 +83,10 @@
           "key": "HP-Farbe",
           "description": "Farbe des Lebensbalkens"
         },
+        "Lifeblood HP Color": {
+          "key": "Lebensblut-HP-Farbe",
+          "description": "Farbe des Lebensbalkens für Lebensblut-Gegner"
+        },
         "Delayed Effect Color": {
           "key": "Verzögerungseffekt-Farbe",
           "description": "Farbe des verzögerten Effekts im Lebensbalken"
@@ -166,6 +170,10 @@
         "HP Bar OS Font Name": {
           "key": "Gesundheitsleisten-Systemschrift",
           "description": "Name der Systemschrift für HP-Zahlen (z. B. Arial). Gilt nur, wenn 'Gesundheitsleisten-Schrift' auf Systemschrift eingestellt ist."
+        },
+        "Enable Text Outline": {
+          "key": "Textumrandung aktivieren",
+          "description": "Ob eine Umrandung um Schadenstext und Gesundheitsleistentext angezeigt werden soll."
         }
       }
     },

@@ -47,6 +47,7 @@ public class Plugin : BaseUnityPlugin {
         //StartCoroutine(UpdateAddressableOnAwake());
 
         summon();
+        DebugBridge.DebugHttpBridge.Start();
         //bindConfigs();
     }
     void summon() {
@@ -61,6 +62,7 @@ public class Plugin : BaseUnityPlugin {
 
     private void OnDestroy() {
         PluginLogger.LogDebug("[Plugin] Plugin is being unloaded");
+        DebugBridge.DebugHttpBridge.Stop();
         PooledObjectService.Instance.ClearAll();
         _harmony?.UnpatchSelf();
     }
