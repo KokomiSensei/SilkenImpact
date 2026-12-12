@@ -24,26 +24,26 @@ namespace SilkenImpact.DebugBridge {
                     return new HttpResult(200, new { ok = true, action = "resume", previousTimeScale, timeScale = Time.timeScale, frameCount = Time.frameCount });
 
                 case "setscale": {
-                    if (!TryParseScale(body["scale"], out float scale, out string err) || scale < 0f) {
-                        return new HttpResult(400, new { error = err ?? "Field 'scale' must be a finite non-negative number." });
+                        if (!TryParseScale(body["scale"], out float scale, out string err) || scale < 0f) {
+                            return new HttpResult(400, new { error = err ?? "Field 'scale' must be a finite non-negative number." });
+                        }
+                        cancelStep();
+                        Time.timeScale = scale;
+                        return new HttpResult(200, new { ok = true, action = "setScale", previousTimeScale, timeScale = Time.timeScale, frameCount = Time.frameCount });
                     }
-                    cancelStep();
-                    Time.timeScale = scale;
-                    return new HttpResult(200, new { ok = true, action = "setScale", previousTimeScale, timeScale = Time.timeScale, frameCount = Time.frameCount });
-                }
 
                 case "step": {
-                    float stepScale = 1f;
-                    JToken scaleToken = body["scale"];
-                    if (scaleToken != null && scaleToken.Type != JTokenType.Null) {
-                        if (!TryParseScale(scaleToken, out float parsed, out string err) || parsed <= 0f) {
-                            return new HttpResult(400, new { error = err ?? "Optional field 'scale' must be a finite positive number." });
+                        float stepScale = 1f;
+                        JToken scaleToken = body["scale"];
+                        if (scaleToken != null && scaleToken.Type != JTokenType.Null) {
+                            if (!TryParseScale(scaleToken, out float parsed, out string err) || parsed <= 0f) {
+                                return new HttpResult(400, new { error = err ?? "Optional field 'scale' must be a finite positive number." });
+                            }
+                            stepScale = parsed;
                         }
-                        stepScale = parsed;
+                        int pauseRestoreAtFrame = scheduleStep(stepScale);
+                        return new HttpResult(200, new { ok = true, action = "step", wasPaused = previousTimeScale == 0f, previousTimeScale, stepScale, frameCount = Time.frameCount, pauseRestoreAtFrame });
                     }
-                    int pauseRestoreAtFrame = scheduleStep(stepScale);
-                    return new HttpResult(200, new { ok = true, action = "step", wasPaused = previousTimeScale == 0f, previousTimeScale, stepScale, frameCount = Time.frameCount, pauseRestoreAtFrame });
-                }
 
                 default:
                     return new HttpResult(400, new { error = $"Unknown action '{action}'. Expected: pause | resume | setScale | step" });
@@ -58,26 +58,26 @@ namespace SilkenImpact.DebugBridge {
 
             switch (action.ToLowerInvariant()) {
                 case "forcevisibilitycheck": {
-                    int totalActiveOwners = 0, checkedCount = 0, changedCount = 0;
-                    SilkenImpactDiagnostics.ForceVisibilityOnOwners(
-                        UnityEngine.Object.FindObjectsByType<BossHealthBarOwner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None),
-                        ref totalActiveOwners, ref checkedCount, ref changedCount);
-                    SilkenImpactDiagnostics.ForceVisibilityOnOwners(
-                        UnityEngine.Object.FindObjectsByType<MobHealthBarOwner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None),
-                        ref totalActiveOwners, ref checkedCount, ref changedCount);
-                    return new HttpResult(200, new { ok = true, action = "forceVisibilityCheck", totalActiveOwners, checkedCount, changedCount });
-                }
+                        int totalActiveOwners = 0, checkedCount = 0, changedCount = 0;
+                        SilkenImpactDiagnostics.ForceVisibilityOnOwners(
+                            UnityEngine.Object.FindObjectsByType<BossHealthBarOwner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None),
+                            ref totalActiveOwners, ref checkedCount, ref changedCount);
+                        SilkenImpactDiagnostics.ForceVisibilityOnOwners(
+                            UnityEngine.Object.FindObjectsByType<MobHealthBarOwner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None),
+                            ref totalActiveOwners, ref checkedCount, ref changedCount);
+                        return new HttpResult(200, new { ok = true, action = "forceVisibilityCheck", totalActiveOwners, checkedCount, changedCount });
+                    }
 
                 case "reloadbundle": {
-                    if (Plugin.Instance == null) {
-                        return new HttpResult(500, new { error = "Plugin.Instance is null" });
+                        if (Plugin.Instance == null) {
+                            return new HttpResult(500, new { error = "Plugin.Instance is null" });
+                        }
+                        PluginLogger.LogDebug("[DebugHttpBridge] Reloading AssetBundle...");
+                        PooledObjectService.Instance.ClearAll();
+                        Plugin.Instance.LoadAssetBundle();
+                        PooledObjectService.Instance.InitializeAndPrewarm();
+                        return new HttpResult(200, new { ok = true, action = "reloadBundle", bundleLoaded = Plugin.bundle != null, bundleName = Plugin.bundle != null ? Plugin.bundle.name : null });
                     }
-                    PluginLogger.LogDebug("[DebugHttpBridge] Reloading AssetBundle...");
-                    PooledObjectService.Instance.ClearAll();
-                    Plugin.Instance.LoadAssetBundle();
-                    PooledObjectService.Instance.InitializeAndPrewarm();
-                    return new HttpResult(200, new { ok = true, action = "reloadBundle", bundleLoaded = Plugin.bundle != null, bundleName = Plugin.bundle != null ? Plugin.bundle.name : null });
-                }
 
                 default:
                     return new HttpResult(400, new { error = $"Unknown command action '{action}'. Expected: forceVisibilityCheck | reloadBundle" });

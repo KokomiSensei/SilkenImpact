@@ -204,28 +204,28 @@ namespace SilkenImpact.DebugBridge {
                         : RunOnMainThread(() => SceneQueryHandlers.HandleStatus(_stepPending));
 
                 case "/enemies": {
-                    if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
-                    query.TryGetValue("filter", out string filter);
-                    bool includeInactive = DebugHttpIO.ParseBool(query, "includeInactive", defaultValue: true);
-                    return RunOnMainThread(() => SceneQueryHandlers.HandleEnemies(filter, includeInactive));
-                }
+                        if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
+                        query.TryGetValue("filter", out string filter);
+                        bool includeInactive = DebugHttpIO.ParseBool(query, "includeInactive", defaultValue: true);
+                        return RunOnMainThread(() => SceneQueryHandlers.HandleEnemies(filter, includeInactive));
+                    }
 
                 case "/object": {
-                    if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
-                    query.TryGetValue("id", out string idRaw);
-                    query.TryGetValue("path", out string objectPath);
-                    if (string.IsNullOrWhiteSpace(idRaw) && string.IsNullOrWhiteSpace(objectPath)) {
-                        return new HttpResult(400, new { error = "Missing required query parameter: specify 'id' or 'path'." });
-                    }
-                    int? parsedId = null;
-                    if (!string.IsNullOrWhiteSpace(idRaw)) {
-                        if (!int.TryParse(idRaw, out int idVal)) {
-                            return new HttpResult(400, new { error = $"Invalid integer 'id': {idRaw}" });
+                        if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
+                        query.TryGetValue("id", out string idRaw);
+                        query.TryGetValue("path", out string objectPath);
+                        if (string.IsNullOrWhiteSpace(idRaw) && string.IsNullOrWhiteSpace(objectPath)) {
+                            return new HttpResult(400, new { error = "Missing required query parameter: specify 'id' or 'path'." });
                         }
-                        parsedId = idVal;
+                        int? parsedId = null;
+                        if (!string.IsNullOrWhiteSpace(idRaw)) {
+                            if (!int.TryParse(idRaw, out int idVal)) {
+                                return new HttpResult(400, new { error = $"Invalid integer 'id': {idRaw}" });
+                            }
+                            parsedId = idVal;
+                        }
+                        return RunOnMainThread(() => SceneQueryHandlers.HandleObject(parsedId, objectPath));
                     }
-                    return RunOnMainThread(() => SceneQueryHandlers.HandleObject(parsedId, objectPath));
-                }
 
                 case "/time":
                     if (method != "POST") return DebugHttpIO.MethodNotAllowed(method, "POST");
@@ -242,14 +242,14 @@ namespace SilkenImpact.DebugBridge {
                     return RunOnMainThread(() => CommandHandlers.HandleCommand(cmdBody));
 
                 case "/find": {
-                    if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
-                    query.TryGetValue("name", out string nameFilter);
-                    query.TryGetValue("type", out string typeFilter);
-                    query.TryGetValue("scene", out string sceneFilter);
-                    bool includeInactive = DebugHttpIO.ParseBool(query, "includeInactive", defaultValue: true);
-                    int limit = query.TryGetValue("limit", out string limitRaw) && int.TryParse(limitRaw, out int l) ? l : 50;
-                    return RunOnMainThread(() => GenericQueryHandlers.HandleFind(nameFilter, typeFilter, sceneFilter, includeInactive, limit));
-                }
+                        if (method != "GET") return DebugHttpIO.MethodNotAllowed(method, "GET");
+                        query.TryGetValue("name", out string nameFilter);
+                        query.TryGetValue("type", out string typeFilter);
+                        query.TryGetValue("scene", out string sceneFilter);
+                        bool includeInactive = DebugHttpIO.ParseBool(query, "includeInactive", defaultValue: true);
+                        int limit = query.TryGetValue("limit", out string limitRaw) && int.TryParse(limitRaw, out int l) ? l : 50;
+                        return RunOnMainThread(() => GenericQueryHandlers.HandleFind(nameFilter, typeFilter, sceneFilter, includeInactive, limit));
+                    }
 
                 case "/reflect":
                     if (method != "POST") return DebugHttpIO.MethodNotAllowed(method, "POST");

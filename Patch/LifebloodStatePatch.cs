@@ -46,4 +46,3 @@ namespace SilkenImpact.Patch {
 
     }
 }
-

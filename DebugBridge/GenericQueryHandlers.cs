@@ -130,43 +130,43 @@ namespace SilkenImpact.DebugBridge {
             string leafName = segments[segments.Length - 1];
             switch (action) {
                 case "get": {
-                    Traverse leaf = ResolveFieldOrProperty(current, leafName);
-                    if (leaf == null) {
-                        return new HttpResult(404, new { error = $"Field or property '{leafName}' not found." });
+                        Traverse leaf = ResolveFieldOrProperty(current, leafName);
+                        if (leaf == null) {
+                            return new HttpResult(404, new { error = $"Field or property '{leafName}' not found." });
+                        }
+                        object val = leaf.GetValue();
+                        return new HttpResult(200, new { ok = true, action, member, valueType = val?.GetType().FullName, value = DebugHttpIO.ProjectValue(val) });
                     }
-                    object val = leaf.GetValue();
-                    return new HttpResult(200, new { ok = true, action, member, valueType = val?.GetType().FullName, value = DebugHttpIO.ProjectValue(val) });
-                }
 
                 case "set": {
-                    JToken valueToken = body["value"];
-                    if (valueToken == null) {
-                        return new HttpResult(400, new { error = "Missing required field 'value' for action 'set'." });
+                        JToken valueToken = body["value"];
+                        if (valueToken == null) {
+                            return new HttpResult(400, new { error = "Missing required field 'value' for action 'set'." });
+                        }
+                        Traverse leaf = ResolveFieldOrProperty(current, leafName);
+                        if (leaf == null) {
+                            return new HttpResult(404, new { error = $"Field or property '{leafName}' not found." });
+                        }
+                        Type targetType = leaf.GetValueType();
+                        if (!TryConvertValue(valueToken, targetType, out object converted, out string convertErr)) {
+                            return new HttpResult(400, new { error = convertErr });
+                        }
+                        leaf.SetValue(converted);
+                        object updated = leaf.GetValue();
+                        return new HttpResult(200, new { ok = true, action, member, valueType = updated?.GetType().FullName, value = DebugHttpIO.ProjectValue(updated) });
                     }
-                    Traverse leaf = ResolveFieldOrProperty(current, leafName);
-                    if (leaf == null) {
-                        return new HttpResult(404, new { error = $"Field or property '{leafName}' not found." });
-                    }
-                    Type targetType = leaf.GetValueType();
-                    if (!TryConvertValue(valueToken, targetType, out object converted, out string convertErr)) {
-                        return new HttpResult(400, new { error = convertErr });
-                    }
-                    leaf.SetValue(converted);
-                    object updated = leaf.GetValue();
-                    return new HttpResult(200, new { ok = true, action, member, valueType = updated?.GetType().FullName, value = DebugHttpIO.ProjectValue(updated) });
-                }
 
                 case "invoke": {
-                    Traverse method = current.Method(leafName, Type.EmptyTypes);
-                    if (!method.MethodExists()) {
-                        method = current.Method(leafName);
+                        Traverse method = current.Method(leafName, Type.EmptyTypes);
+                        if (!method.MethodExists()) {
+                            method = current.Method(leafName);
+                        }
+                        if (!method.MethodExists()) {
+                            return new HttpResult(404, new { error = $"0-arg method '{leafName}' not found." });
+                        }
+                        object ret = method.GetValue();
+                        return new HttpResult(200, new { ok = true, action, member, valueType = ret?.GetType().FullName, value = DebugHttpIO.ProjectValue(ret) });
                     }
-                    if (!method.MethodExists()) {
-                        return new HttpResult(404, new { error = $"0-arg method '{leafName}' not found." });
-                    }
-                    object ret = method.GetValue();
-                    return new HttpResult(200, new { ok = true, action, member, valueType = ret?.GetType().FullName, value = DebugHttpIO.ProjectValue(ret) });
-                }
 
                 default:
                     return new HttpResult(400, new { error = $"Unknown action '{action}'. Expected: get | set | invoke" });
