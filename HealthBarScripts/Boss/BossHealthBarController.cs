@@ -26,7 +26,8 @@ namespace SilkenImpact {
         void prepareContainer() {
             var containerGO = Plugin.InstantiateFromAssetsBundle(containerPrefabPath, "BossHealthBarContainer");
             container = containerGO.GetComponent<BossHealthBarContainer>();
-            container.transform.SetParent(ScreenSpaceCanvas.GetScreenSpaceCanvas.transform);
+            container.transform.SetParent(ScreenSpaceCanvas.GetScreenSpaceCanvas.transform, false);
+            ScreenSpaceCanvas.SetLayerRecursively(containerGO.transform);
             var rect = container.GetComponent<RectTransform>();
             rect.anchoredPosition = new Vector2(0, 1.3f);
             rect.sizeDelta = new Vector2(Configs.Instance.bossBarWidth.Value, rect.sizeDelta.y);
@@ -52,12 +53,14 @@ namespace SilkenImpact {
 
             var bar = healthBarOf[enemyGO];
             container.AddBar(bar);
+            ScreenSpaceCanvas.SetLayerRecursively(bar.transform);
         }
 
         protected override void OnEnemySpawn(GameObject bossGO, float maxHp) {
             base.OnEnemySpawn(bossGO, maxHp);
 
             var healthBar = healthBarOf[bossGO];
+            ScreenSpaceCanvas.SetLayerRecursively(healthBar.transform);
             UIHealthBar uIHealthBar = healthBar.GetComponent<UIHealthBar>();
             if (uIHealthBar) {
                 HealthManager hm = bossGO.GetComponent<HealthManager>();
