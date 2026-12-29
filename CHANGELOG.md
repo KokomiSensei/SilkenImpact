@@ -293,3 +293,15 @@
 
 - Fixed an issue where regular enemies' health bars failed to reappear after respawning from resting at a bench in the same scene.
 
+### 1.7.1
+
+**Improvements**
+
+- Adjusted the Lifeblood health bar and healing popup color (`Hydro`) from `#1EB2E3` to `#3483BA` for better visual balance against the delayed damage bar.
+
+**Fixes**
+
+- Improved compatibility with mods that scale boss/enemy HP or damage internally (such as Boss Rush's boss HP multiplier) by observing the actual HP deducted in `HealthManager.TakeDamage` and `HealthManager.ApplyExtraDamage(HitInstance)` instead of recalculating from `HitInstance`.
+  - Also fixes edge cases such as `damageOverride` enemies, early returns during Lifeblood extraction, and exception-safe `Dispatcher` cleanup.
+- Moved the boss health bar and boss name canvas onto `HudCamera` (`ScreenSpaceCamera`, `HUD` sorting layer, below `UICanvas`) so they now dim properly behind the pause menu overlay and screen fades instead of rendering on top of them.
+

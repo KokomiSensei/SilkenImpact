@@ -1,7 +1,9 @@
 ﻿using HarmonyLib;
 using HutongGames.PlayMaker.Actions;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using UnityEngine;
 using UnityEngine.UI;
 using static HealthManager;
@@ -12,17 +14,12 @@ namespace SilkenImpact.Patch {
     public class HealthManagerPatch {
 
         #region Exposed Private Thingys
-        private static MethodInfo isImmuneToMethod = AccessTools.Method(typeof(HealthManager), "IsImmuneTo");
-        private static MethodInfo applyDamageScalingMethod = AccessTools.Method(typeof(HealthManager), "ApplyDamageScaling");
+        private static readonly MethodInfo isImmuneToMethod = AccessTools.Method(typeof(HealthManager), "IsImmuneTo");
         private static bool IsImmune(HealthManager __instance, HitInstance hitInstance) {
             return (bool)isImmuneToMethod.Invoke(__instance, new object[] { hitInstance, true });
         }
         public static string LocalisedName(HealthManager instance) {
             return BossResolver.BossName(instance) ?? JournalRecordResolver.ResolveLocalizedEnemyName(instance);
-        }
-
-        private static HitInstance applyDamageScaling(HealthManager __instance, HitInstance hit) {
-            return (HitInstance)applyDamageScalingMethod.Invoke(__instance, new object[] { hit });
         }
         #endregion
 
@@ -117,10 +114,121 @@ namespace SilkenImpact.Patch {
         }
         #endregion
 
+        #region Damage Tracking Helpers
+        public class DamageCallState {
+            public int DispatcherHandle = -1;
+            public int? ActualDamage;
+            public bool Active;
+            public bool Pushed;
+            public bool Completed;
+        }
+
+        [ThreadStatic]
+        private static Stack<DamageCallState> activeDamageStack;
+
+        private static bool takeDamageTranspilerReady = false;
+        private static bool applyExtraDamage1TranspilerReady = false;
+
+        private static readonly MethodInfo mathfMaxIntMethod = AccessTools.Method(typeof(Mathf), nameof(Mathf.Max), new[] { typeof(int), typeof(int) });
+        private static readonly FieldInfo healthManagerHpField = AccessTools.Field(typeof(HealthManager), nameof(HealthManager.hp));
+        private static readonly MethodInfo recordHpWriteMethod = AccessTools.Method(typeof(HealthManagerPatch), nameof(RecordHpWrite));
+
+        private static Stack<DamageCallState> GetActiveDamageStack() {
+            activeDamageStack ??= new Stack<DamageCallState>();
+            return activeDamageStack;
+        }
+
+        private static int RecordHpWrite(HealthManager target, int newHp) {
+            if (target != null && activeDamageStack != null && activeDamageStack.Count > 0) {
+                activeDamageStack.Peek().ActualDamage = target.hp - newHp;
+            }
+            return newHp;
+        }
+
+        private static IEnumerable<CodeInstruction> InsertActualDamageHooks(
+            IEnumerable<CodeInstruction> instructions,
+            ILGenerator il,
+            int expectedMatches,
+            string methodName,
+            out bool succeeded) {
+            List<CodeInstruction> list = new List<CodeInstruction>(instructions);
+            if (mathfMaxIntMethod == null || healthManagerHpField == null || recordHpWriteMethod == null) {
+                PluginLogger.LogError($"[HealthManagerPatch][{methodName}][Transpiler] Missing reflection target (Mathf.Max={mathfMaxIntMethod != null}, HealthManager.hp={healthManagerHpField != null}, RecordHpWrite={recordHpWriteMethod != null}). Falling back to legacy damage calculation.");
+                succeeded = false;
+                return list;
+            }
+
+            List<int> matchIndices = new List<int>();
+            for (int i = 1; i < list.Count; i++) {
+                if (list[i].StoresField(healthManagerHpField) && list[i - 1].Calls(mathfMaxIntMethod)) {
+                    matchIndices.Add(i);
+                }
+            }
+
+            if (matchIndices.Count == 0) {
+                PluginLogger.LogError($"[HealthManagerPatch][{methodName}][Transpiler] Found 0 Mathf.Max -> stfld HealthManager.hp patterns (expected {expectedMatches}). Falling back to legacy damage calculation.");
+                succeeded = false;
+                return list;
+            }
+
+            if (matchIndices.Count != expectedMatches) {
+                PluginLogger.LogWarning($"[HealthManagerPatch][{methodName}][Transpiler] Found {matchIndices.Count} Mathf.Max -> stfld HealthManager.hp patterns (expected {expectedMatches}). Hooking all matches.");
+            }
+
+            LocalBuilder tmpNewHp = il.DeclareLocal(typeof(int));
+            for (int m = matchIndices.Count - 1; m >= 0; m--) {
+                int idx = matchIndices[m];
+                CodeInstruction storeInstruction = list[idx];
+                CodeInstruction stloc = new CodeInstruction(OpCodes.Stloc, tmpNewHp);
+                stloc.labels.AddRange(storeInstruction.labels);
+                storeInstruction.labels.Clear();
+                stloc.blocks.AddRange(storeInstruction.blocks);
+                storeInstruction.blocks.Clear();
+
+                list.InsertRange(idx, new[] {
+                    stloc,
+                    new CodeInstruction(OpCodes.Dup),
+                    new CodeInstruction(OpCodes.Ldloc, tmpNewHp),
+                    new CodeInstruction(OpCodes.Call, recordHpWriteMethod),
+                });
+            }
+
+            succeeded = true;
+            PluginLogger.LogInfo($"[HealthManagerPatch][{methodName}][Transpiler] Installed {matchIndices.Count} actual-damage observation hook(s).");
+            return list;
+        }
+
+        private static void CleanupDamageCall(HealthManager instance, DamageCallState state) {
+            if (state == null) {
+                return;
+            }
+            if (state.Pushed) {
+                Stack<DamageCallState> stack = GetActiveDamageStack();
+                if (stack.Count > 0 && ReferenceEquals(stack.Peek(), state)) {
+                    stack.Pop();
+                } else if (stack.Count > 0) {
+                    PluginLogger.LogWarning($"[HealthManagerPatch][CleanupDamageCall] Stack mismatch on enemy={instance?.gameObject?.name}. Unwinding until matching state.");
+                    while (stack.Count > 0) {
+                        DamageCallState popped = stack.Pop();
+                        if (ReferenceEquals(popped, state)) {
+                            break;
+                        }
+                    }
+                }
+                state.Pushed = false;
+            }
+            if (state.Active && !state.Completed) {
+                instance?.GetComponent<IHealthBarOwner>()?.Dispatcher.Cancel(state.DispatcherHandle);
+                state.Completed = true;
+            }
+        }
+        #endregion
+
         #region Damage Patches
         [HarmonyPatch("TakeDamage")]
         [HarmonyPrefix]
-        public static void HealthManager_TakeDamage_Prefix(HitInstance hitInstance, HealthManager __instance, ref int __state) {
+        public static void HealthManager_TakeDamage_Prefix(HitInstance hitInstance, HealthManager __instance, ref DamageCallState __state) {
+            __state = new DamageCallState();
             PluginLogger.LogDebug($"[HealthManagerPatch][TakeDamagePrefix] enemy={__instance.gameObject.name} hp={__instance.hp} tag={__instance.gameObject.tag} displayName={LocalisedName(__instance)}");
             if (IsImmune(__instance, hitInstance)) {
                 PluginLogger.LogInfo($"[HealthManagerPatch][TakeDamagePrefix] Enemy is immune to this hit, skipping DamageEvent enqueue. enemy={__instance.gameObject.name} hp={__instance.hp} tag={__instance.gameObject.tag} displayName={LocalisedName(__instance)}");
@@ -128,45 +236,107 @@ namespace SilkenImpact.Patch {
             }
             int? handle = __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Enqueue<DamageEventArgs>();
             PluginLogger.LogInfo($"[HealthManagerPatch][TakeDamagePrefix] Enqueuing DamageEvent for enemy={__instance.gameObject.name} hpBefore={__instance.hp} handle={handle}");
-            __state = handle ?? -1;
+            __state.DispatcherHandle = handle ?? -1;
+            __state.Active = true;
+            GetActiveDamageStack().Push(__state);
+            __state.Pushed = true;
         }
 
+        [HarmonyPatch("TakeDamage")]
+        [HarmonyTranspiler]
+        [HarmonyPriority(Priority.Last)]
+        public static IEnumerable<CodeInstruction> HealthManager_TakeDamage_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator il) {
+            return InsertActualDamageHooks(instructions, il, expectedMatches: 2, methodName: "TakeDamage", out takeDamageTranspilerReady);
+        }
 
         [HarmonyPatch("TakeDamage")]
         [HarmonyPostfix]
-        public static void HealthManager_TakeDamage_Postfix(HitInstance hitInstance, HealthManager __instance, ref int __state) {
-            if (IsImmune(__instance, hitInstance)) {
+        public static void HealthManager_TakeDamage_Postfix(HitInstance hitInstance, HealthManager __instance, ref DamageCallState __state, bool __runOriginal) {
+            if (__state == null || !__state.Active) {
                 return;
             }
-            // this is how the damage is calculated in HealthManager.TakeDamage
-            // #TODO BUT, there may be more than one damage source, so be cautious
-            // must calculate damage in Postfix, as hitInstance may be modified in TakeDamage() due to critical hit 
-            int damage = Mathf.RoundToInt((float)hitInstance.DamageDealt * hitInstance.Multiplier);
+            __state.Completed = true;
+            if (!__runOriginal) {
+                __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Cancel(__state.DispatcherHandle);
+                return;
+            }
+
+            int damage;
+            if (takeDamageTranspilerReady) {
+                if (!__state.ActualDamage.HasValue) {
+                    PluginLogger.LogInfo($"[HealthManagerPatch][TakeDamage] No HP write observed (early return), canceling DamageEvent. enemy={__instance.gameObject.name} hp={__instance.hp}");
+                    __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Cancel(__state.DispatcherHandle);
+                    return;
+                }
+                damage = __state.ActualDamage.Value;
+            } else {
+                // Fallback if the transpiler could not hook TakeDamage (e.g. after a game update).
+                damage = Mathf.RoundToInt((float)hitInstance.DamageDealt * hitInstance.Multiplier);
+            }
+
             DamageTextSpawnUtils.SpawnDamageText(__instance, damage, hitInstance.CriticalHit, hitInstance.NailElement);
-            __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Submit(__state, new DamageEventArgs(damage));
+            __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Submit(__state.DispatcherHandle, new DamageEventArgs(damage));
             __instance.GetComponent<IHealthBarOwner>()?.CheckHP();
             PluginLogger.LogInfo($"[HealthManagerPatch][TakeDamage] enemy={__instance.gameObject.name} damage={damage} hpAfter={__instance.hp} isDead={__instance.isDead} nailElement={hitInstance.NailElement}");
+        }
+
+        [HarmonyPatch("TakeDamage")]
+        [HarmonyFinalizer]
+        public static void HealthManager_TakeDamage_Finalizer(HealthManager __instance, ref DamageCallState __state) {
+            CleanupDamageCall(__instance, __state);
         }
 
 
         [HarmonyPatch("ApplyExtraDamage", new[] { typeof(HitInstance) })]
         [HarmonyPrefix]
-        public static void ApplyExtraDamage1_Pre(HealthManager __instance, HitInstance hitInstance, ref Tuple<int, int> __state) {
-            hitInstance = applyDamageScaling(__instance, hitInstance);
-            int newHp = Mathf.Max(__instance.hp - hitInstance.DamageDealt, -1000);
-            int damage = __instance.hp - newHp;
+        public static void ApplyExtraDamage1_Pre(HealthManager __instance, HitInstance hitInstance, ref DamageCallState __state) {
+            __state = new DamageCallState();
             int? handle = __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Enqueue<DamageEventArgs>();
-            __state = new Tuple<int, int>(damage, handle ?? -1);
+            __state.DispatcherHandle = handle ?? -1;
+            __state.Active = true;
+            GetActiveDamageStack().Push(__state);
+            __state.Pushed = true;
+        }
+
+        [HarmonyPatch("ApplyExtraDamage", new[] { typeof(HitInstance) })]
+        [HarmonyTranspiler]
+        [HarmonyPriority(Priority.Last)]
+        public static IEnumerable<CodeInstruction> ApplyExtraDamage1_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator il) {
+            return InsertActualDamageHooks(instructions, il, expectedMatches: 1, methodName: "ApplyExtraDamage(HitInstance)", out applyExtraDamage1TranspilerReady);
         }
 
         [HarmonyPatch("ApplyExtraDamage", new[] { typeof(HitInstance) })]
         [HarmonyPostfix]
-        public static void ApplyExtraDamage1_Post(HealthManager __instance, HitInstance hitInstance, ref Tuple<int, int> __state) {
-            int damage = __state.Item1;
-            int handle = __state.Item2;
+        public static void ApplyExtraDamage1_Post(HealthManager __instance, HitInstance hitInstance, ref DamageCallState __state, bool __runOriginal) {
+            if (__state == null || !__state.Active) {
+                return;
+            }
+            __state.Completed = true;
+            if (!__runOriginal) {
+                __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Cancel(__state.DispatcherHandle);
+                return;
+            }
+
+            int damage;
+            if (applyExtraDamage1TranspilerReady) {
+                if (!__state.ActualDamage.HasValue) {
+                    __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Cancel(__state.DispatcherHandle);
+                    return;
+                }
+                damage = __state.ActualDamage.Value;
+            } else {
+                damage = hitInstance.DamageDealt;
+            }
+
             PluginLogger.LogInfo($"[HealthManagerPatch][ApplyExtraDamageHitInstance] enemy={__instance.gameObject.name} damage={damage} hpAfter={__instance.hp} nailElement={hitInstance.NailElement}");
             DamageTextSpawnUtils.SpawnDamageText(__instance, damage, false, hitInstance.NailElement);
-            __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Submit(handle, new DamageEventArgs(damage));
+            __instance.GetComponent<IHealthBarOwner>()?.Dispatcher.Submit(__state.DispatcherHandle, new DamageEventArgs(damage));
+        }
+
+        [HarmonyPatch("ApplyExtraDamage", new[] { typeof(HitInstance) })]
+        [HarmonyFinalizer]
+        public static void ApplyExtraDamage1_Finalizer(HealthManager __instance, ref DamageCallState __state) {
+            CleanupDamageCall(__instance, __state);
         }
 
 
